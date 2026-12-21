@@ -1,0 +1,55 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='3000' height='4200' viewBox='0 0 1500 2100'>
+<title>Java declarations and modifiers</title>
+<style>
+text{font:26px 'Segoe UI',Arial,sans-serif;fill:#18334b}.title{font-size:68px;font-weight:700}.head{font-size:36px;font-weight:700}.tag{font-size:22px;font-weight:700;letter-spacing:2px;fill:#08786e}.code{font:25px Consolas,monospace}.white{fill:white}.mint{fill:#7ae6cd}.small{font-size:23px}.bold{font-weight:700}.center{text-anchor:middle}.panel{fill:white;stroke:#cfdee3;stroke-width:2}.yes{fill:#00654e;font-weight:700}.no{fill:#a13724;font-weight:700}
+</style>
+<rect width='1500' height='2100' fill='#eff4f6'/>
+<rect width='1500' height='240' fill='#102c44'/>
+<text x='66' y='54' class='tag mint'>JAVA   /   EXAM REVISION</text>
+<text x='62' y='137' class='title white'>Declarations &amp; modifiers</text>
+<text x='67' y='196' class='white'>Start with who can access a member. Then ask what the declaration lets them do.</text>
+<g transform='translate(1310 104)' fill='none' stroke='#7ae6cd' stroke-width='9' stroke-linecap='round'><rect x='-50' y='-15' width='100' height='84' rx='15'/><path d='M-30 -15v-23a30 30 0 0 1 60 0v23M0 20v17'/></g>
+<rect x='45' y='268' width='1410' height='475' rx='24' class='panel'/>
+<text x='80' y='324' class='head'>01   Who can use this member?</text>
+<text x='1410' y='320' class='tag' text-anchor='end'>NARROWEST   →   WIDEST</text>
+<text x='82' y='382' class='bold'>Calling code</text>
+<g class='center'><text x='590' y='382' class='code'>private</text><text x='825' y='382' class='bold'>package-private</text><text x='1060' y='382' class='code'>protected</text><text x='1295' y='382' class='code'>public</text></g>
+<text x='82' y='448'>Declaring class</text><text x='82' y='510'>Same package, other class</text><text x='82' y='572'>Other package, subclass *</text><text x='82' y='634'>Other package, non-subclass</text>
+<rect x='473' y='402' width='940' height='248' rx='12' fill='#d1f4e7'/>
+<path d='M473 464H708V526H943V588H1178V650H473Z' fill='#fbe6df'/>
+<path d='M708 402V650M943 402V650M1178 402V650M473 464H1413M473 526H1413M473 588H1413' stroke='white' stroke-width='5'/>
+<g class='center'>
+<text y='448' class='yes'><tspan x='590'>Yes</tspan><tspan x='825'>Yes</tspan><tspan x='1060'>Yes</tspan><tspan x='1295'>Yes</tspan></text>
+<text y='510' class='yes'><tspan x='590' class='no'>No</tspan><tspan x='825'>Yes</tspan><tspan x='1060'>Yes</tspan><tspan x='1295'>Yes</tspan></text>
+<text y='572' class='no'><tspan x='590'>No</tspan><tspan x='825'>No</tspan><tspan x='1060' class='yes'>Yes *</tspan><tspan x='1295' class='yes'>Yes</tspan></text>
+<text y='634' class='no'><tspan x='590'>No</tspan><tspan x='825'>No</tspan><tspan x='1060'>No</tspan><tspan x='1295' class='yes'>Yes</tspan></text></g>
+<text x='82' y='692' class='small'>Package-private means no access keyword. Assume an accessible declaring type and separate top-level classes.</text>
+<text x='82' y='723' class='small'>Nested classes within the same top-level class can also access one another’s private members.</text>
+<rect x='45' y='770' width='1410' height='340' rx='24' fill='#102c44'/>
+<text x='80' y='827' class='head white'>02   The protected exception *</text>
+<text x='83' y='875' class='tag mint'>PACKAGE a</text><text x='715' y='875' class='tag mint'>PACKAGE b   /   INSIDE CHILD</text>
+<text x='82' y='919' class='code white'>public class Base {</text><text x='116' y='956' class='code mint'>protected int score;</text><text x='82' y='993' class='code white'>}</text>
+<text x='715' y='919' class='code white'>class Child extends a.Base {</text><text x='745' y='954' class='code white'>void test(Child peer, a.Base base) {</text><text x='775' y='989' class='code mint'>peer.score++;   // OK</text><text x='775' y='1024' class='code' style='fill:#ffb89f'>base.score++;   // compile error</text><text x='715' y='1057' class='code white'>} }</text>
+<path d='M470 950H650l-18 -15m18 15l-18 15' stroke='#7ae6cd' stroke-width='4' fill='none'/>
+<text x='82' y='1087' class='small white'>In this method, the receiver’s compile-time type must be Child or a subtype of Child to access score.</text>
+<text x='65' y='1175' class='head'>03   What can change?</text>
+<rect x='45' y='1200' width='690' height='305' rx='22' class='panel'/><rect x='765' y='1200' width='690' height='305' rx='22' class='panel'/>
+<text x='80' y='1250' class='tag'>FINAL   /   RESTRICT CHANGE</text>
+<text x='80' y='1300'>Class → cannot be extended.</text><text x='80' y='1342'>Method → cannot be overridden.</text><text x='80' y='1384'>Variable → assign only once.</text>
+<text x='80' y='1432' class='code yes'>final int[] ids = {1};  ids[0] = 2;</text>
+<text x='80' y='1475' class='small'>The reference stays fixed. The array can change.</text>
+<text x='800' y='1250' class='tag'>ABSTRACT   /   DEFINE A CONTRACT</text>
+<text x='800' y='1300'>Class → cannot be instantiated directly.</text><text x='800' y='1342'>Method → declares a signature without a body.</text><text x='800' y='1384'>Concrete subclasses must fill remaining gaps.</text>
+<text x='800' y='1432' class='code yes'>abstract double area();</text>
+<text x='800' y='1475' class='small'>An abstract class can also have concrete methods.</text>
+<rect x='45' y='1530' width='1410' height='295' rx='24' class='panel'/>
+<text x='80' y='1585' class='head'>04   Shared state, locking &amp; persistence</text>
+<text x='82' y='1630' class='code bold'>static</text><text x='345' y='1630'>A static field belongs to the class. All instances share that field.</text>
+<text x='82' y='1672' class='code bold'>synchronized</text><text x='345' y='1672'>Locks the receiver for an instance method, or the Class object for a static one.</text>
+<text x='82' y='1714' class='code bold'>volatile</text><text x='345' y='1714'>Makes writes visible across threads. It does not make count++ atomic.</text>
+<text x='82' y='1756' class='code bold'>transient</text><text x='345' y='1756'>Skips an instance field during default Java serialization. It does not encrypt data.</text>
+<text x='82' y='1798' class='code bold'>native</text><text x='345' y='1798'>Declares a method implemented outside Java, with no Java method body.</text>
+<text x='65' y='1880' class='head'>05   Before you compile</text>
+<text x='70' y='1925' class='tag'>SOURCE ORDER   /   App.java</text><text x='70' y='1970' class='code'>package demo;</text><text x='70' y='2010' class='code'>import java.util.List;</text><text x='70' y='2050' class='code'>public class App { }</text>
+<text x='610' y='1925' class='tag'>EXAM TRAPS</text><text x='610' y='1965'>Top-level classes: public or package-private access only.</text><text x='610' y='2000'>Abstract methods cannot be private, static or final.</text><text x='610' y='2035'>A field cannot be both final and volatile.</text><text x='610' y='2070'>Since Java 17, strictfp has no effect on floating-point results.</text>
+</svg>

@@ -1,6 +1,11 @@
 # Java Declaration & Access Modifiers — Ultimate One-Line Exam Revision
 
 *(SCJP/OCPJP Rapid Revision Sheet)*
+
+[Open the full-size Java modifiers poster](accessModifiers-guide.svg)
+
+![Java access matrix and modifier examples](accessModifiers-guide.svg)
+
 Based on the uploaded chapter. 
 
 ---

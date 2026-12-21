@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 314" role="img" aria-labelledby="title description">
+<title id="title">HashMap lookup</title>
+<desc id="description">Colliding keys share a bucket and are distinguished by equality. Key, Compute and spread the hash. Bucket, Locate the candidate entries. Compare, Find the equal key, if present. Empty or unmatched, Insert a new entry on put. Long collision bin, May become a tree in OpenJDK. Growth threshold, Resize and redistribute entries</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#397177"/></marker></defs>
+<rect width="880" height="314" rx="16" fill="#eef6f5"/>
+<g font-family="system-ui, Segoe UI, sans-serif">
+<text x="30" y="38" font-size="25" font-weight="700" fill="#17383e">HashMap lookup</text>
+<text x="30" y="64" font-size="15" fill="#3d5d64">Colliding keys share a bucket and are distinguished by equality.</text>
+<rect x="30" y="87" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="45" y="115" font-size="17" font-weight="700" fill="#17383e">Key</text><text x="45" y="138" font-size="13" fill="#3d5d64">Compute and spread the hash</text>
+<path d="M287.33333333333337 122h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="313.33333333333337" y="87" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="328.33333333333337" y="115" font-size="17" font-weight="700" fill="#17383e">Bucket</text><text x="328.33333333333337" y="138" font-size="13" fill="#3d5d64">Locate the candidate entries</text>
+<path d="M570.6666666666667 122h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="596.6666666666667" y="87" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="611.6666666666667" y="115" font-size="17" font-weight="700" fill="#17383e">Compare</text><text x="611.6666666666667" y="138" font-size="13" fill="#3d5d64">Find the equal key, if present</text>
+<rect x="30" y="196" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="45" y="224" font-size="17" font-weight="700" fill="#17383e">Empty or unmatched</text><text x="45" y="247" font-size="13" fill="#3d5d64">Insert a new entry on put</text>
+<path d="M287.33333333333337 231h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="313.33333333333337" y="196" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="328.33333333333337" y="224" font-size="17" font-weight="700" fill="#17383e">Long collision bin</text><text x="328.33333333333337" y="247" font-size="13" fill="#3d5d64">May become a tree in OpenJDK</text>
+<path d="M570.6666666666667 231h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="596.6666666666667" y="196" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="611.6666666666667" y="224" font-size="17" font-weight="700" fill="#17383e">Growth threshold</text><text x="611.6666666666667" y="247" font-size="13" fill="#3d5d64">Resize and redistribute entries</text>
+</g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 314" role="img" aria-labelledby="title description">
+<title id="title">Spring MVC request path</title>
+<desc id="description">Filters precede the dispatcher. The return value is written as an HTTP response. Servlet filters, Apply security and request filters. DispatcherServlet, Find the handler and adapter. Controller, Bind, validate, and handle input. Return value, Choose the response representation. Message converter, Serialize the response body. HTTP response, Send status, headers, and body</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#397177"/></marker></defs>
+<rect width="880" height="314" rx="16" fill="#eef6f5"/>
+<g font-family="system-ui, Segoe UI, sans-serif">
+<text x="30" y="38" font-size="25" font-weight="700" fill="#17383e">Spring MVC request path</text>
+<text x="30" y="64" font-size="15" fill="#3d5d64">Filters precede the dispatcher. The return value is written as an HTTP response.</text>
+<rect x="30" y="87" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="45" y="115" font-size="17" font-weight="700" fill="#17383e">Servlet filters</text><text x="45" y="138" font-size="13" fill="#3d5d64">Apply security and request filters</text>
+<path d="M287.33333333333337 122h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="313.33333333333337" y="87" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="328.33333333333337" y="115" font-size="17" font-weight="700" fill="#17383e">DispatcherServlet</text><text x="328.33333333333337" y="138" font-size="13" fill="#3d5d64">Find the handler and adapter</text>
+<path d="M570.6666666666667 122h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="596.6666666666667" y="87" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="611.6666666666667" y="115" font-size="17" font-weight="700" fill="#17383e">Controller</text><text x="611.6666666666667" y="138" font-size="13" fill="#3d5d64">Bind, validate, and handle input</text>
+<rect x="30" y="196" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="45" y="224" font-size="17" font-weight="700" fill="#17383e">Return value</text><text x="45" y="247" font-size="13" fill="#3d5d64">Choose the response representation</text>
+<path d="M287.33333333333337 231h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="313.33333333333337" y="196" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="328.33333333333337" y="224" font-size="17" font-weight="700" fill="#17383e">Message converter</text><text x="328.33333333333337" y="247" font-size="13" fill="#3d5d64">Serialize the response body</text>
+<path d="M570.6666666666667 231h18" stroke="#397177" stroke-width="2" marker-end="url(#arrow)"/><rect x="596.6666666666667" y="196" width="253.33333333333334" height="70" rx="12" fill="#fff" stroke="#c5d6d8"/><text x="611.6666666666667" y="224" font-size="17" font-weight="700" fill="#17383e">HTTP response</text><text x="611.6666666666667" y="247" font-size="13" fill="#3d5d64">Send status, headers, and body</text>
+</g>
+</svg>

@@ -22,7 +22,7 @@
 
                                       Main Methods:
                                       → iterator()
-                                      → forEach() [1.8V]
+                                      → forEach(action) [1.8V]
                                       → spliterator() [1.8V]
 
                                                     │
@@ -201,39 +201,54 @@
                                                         Iterable (I)
                                                          JDK 1.5
                                                                │
+Java 17 | [From X] points to the parent API, including methods a class implements or overrides.
+Object methods referenced by the diagrams
+boolean equals(Object o)    -> Tests equality
+int hashCode()              -> Returns a hash code consistent with equality
+String toString()           -> Returns a text representation
+protected Object clone()    -> Classes marked "public clone" expose a shallow copy.
+
 Methods:
 --------------------------------------------------------------------------------------------------------------------
-Iterator<T> iterator()                      → Returns iterator object
-void forEach(Consumer action)              → Iterates all elements
-Spliterator<T> spliterator()               → Creates spliterator for parallel traversal
+Iterator<T> iterator()                           → Returns an iterator
+void forEach(Consumer<? super T> action)         → Visits each element
+Spliterator<T> spliterator()                     → Supports traversal and splitting
 --------------------------------------------------------------------------------------------------------------------
                                                                │
                                                                ▼
                                                        Collection (I)
                                                           JDK 1.2
                                                                │
-Methods:
+[From Iterable] Traversal and iteration
+Collection methods
 --------------------------------------------------------------------------------------------------------------------
-boolean add(E e)                           → Adds element
-boolean remove(Object o)                   → Removes object
-boolean contains(Object o)                 → Checks element existence
-boolean isEmpty()                          → Checks collection empty or not
-int size()                                 → Returns collection size
-void clear()                               → Removes all elements
-boolean addAll(Collection c)               → Adds another collection
-boolean removeAll(Collection c)            → Removes matching elements
-boolean retainAll(Collection c)            → Keeps matching elements only
-Object[] toArray()                         → Converts collection to array
-Stream<E> stream()                         → Creates stream object
+boolean add(E e)                                 → Returns true if the collection changed
+boolean remove(Object o)                         → Removes one matching element
+boolean contains(Object o)                       → Tests membership
+boolean containsAll(Collection<?> c)             → Checks whether every element of c is present
+boolean isEmpty()                                → Checks whether size is zero
+int size()                                       → Returns the element count
+void clear()                                     → Removes all elements
+boolean addAll(Collection<? extends E> c)        → Adds elements from c
+boolean removeAll(Collection<?> c)               → Removes all elements found in c
+boolean retainAll(Collection<?> c)               → Keeps only elements found in c
+boolean removeIf(Predicate<? super E> filter)    → Removes elements matching the predicate
+Object[] toArray()                               → Copies elements into a new array
+<T> T[] toArray(T[] a)                           → Uses a if it fits, otherwise allocates a typed array
+<T> T[] toArray(IntFunction<T[]> generator)      → Uses an array factory such as String[]::new (Java 11+)
+Stream<E> stream()                               → Creates a sequential stream
+Stream<E> parallelStream()                       → Creates a possibly parallel stream
 --------------------------------------------------------------------------------------------------------------------
                                                                │
                                                                ▼
                                                           List (I)
                                                          JDK 1.2
                                                                │
-List Specific Methods:
+[From Collection] Common operations and traversal
+List-specific methods
 --------------------------------------------------------------------------------------------------------------------
 void add(int index,E element)              → Adds element at index
+boolean addAll(int index, Collection<? extends E> c) → Inserts elements starting at index
 E get(int index)                           → Returns element at index
 E set(int index,E element)                 → Replaces element at index
 E remove(int index)                        → Removes element by index
@@ -241,13 +256,14 @@ int indexOf(Object o)                      → Returns first occurrence index
 int lastIndexOf(Object o)                  → Returns last occurrence index
 List<E> subList(int from,int to)           → Returns partial list
 ListIterator<E> listIterator()             → Returns bidirectional iterator
-void replaceAll(UnaryOperator<E> op)       → Replaces all elements
-void sort(Comparator c)                    → Sorts list
-- `void replaceAll(UnaryOperator<E> op)` – Updates every element using the given function.
-  list.replaceAll(n -> n * 2);
-- `void sort(Comparator<? super E> c)` – Sorts elements using the given comparator.
-  list.sort(Comparator.naturalOrder());
-Both are Java 8 default methods that modify the original list.
+ListIterator<E> listIterator(int index)     → Starts at the given cursor position
+void replaceAll(UnaryOperator<E> op)       → Applies op to each element (Java 8+)
+    list.replaceAll(n -> n * 2);
+void sort(Comparator<? super E> c)         → Sorts in place (Java 8+)
+    list.sort(Comparator.naturalOrder());
+static <E> List<E> of(E... elements)       → Unmodifiable list (Java 9+, also fixed arities 0–10)
+static <E> List<E> copyOf(Collection<? extends E> c) → Unmodifiable snapshot (Java 10+)
+Both factories reject null elements. List operations that modify an unmodifiable list throw UnsupportedOperationException.
 -----------------------------------------------------------------------------------------------------------
         ├──────────────────────────────┬──────────────────────────────┬──────────────────────────────┐
         ▼                              ▼                              ▼
@@ -285,40 +301,39 @@ Both are Java 8 default methods that modify the original list.
 │ 10 → 20 → 40 → 80              │ │                                │ │ 10 → 20 → 40 → 80              │
 │                                │ │                                │ │                                │
 ├────────────────────────────────┤ ├────────────────────────────────┤ ├────────────────────────────────┤
-│ Important Methods:             │ │ Important Methods:             │ │ Important Methods:             │
+│ [From List]                    │ │ [From List]                    │ │ [From List]                    │
+│ Indexed and bulk operations    │ │ Indexed and bulk operations    │ │ Indexed and bulk operations    │
 │                                │ │                                │ │                                │
-│ boolean add(E e)               │ │ void addFirst(E e)             │ │ synchronized boolean add(E e)  │
-│ → Adds element at end          │ │ → Adds element at beginning    │ │ → Adds element at end          │
-│                                │ │                                │ │                                │
-│ void add(int idx,E e)          │ │ void addLast(E e)              │ │ synchronized void              │
-│ → Adds element at index        │ │ → Adds element at end          │ │ addElement(E obj)              │
-│                                │ │                                │ │ → Legacy add method            │
-│ E get(int idx)                 │ │ E getFirst()                   │ │                                │
-│ → Returns element by index     │ │ → Returns first element        │ │ synchronized E get(int idx)    │
-│                                │ │                                │ │ → Returns element              │
-│ E set(int idx,E e)             │ │ E getLast()                    │ │                                │
-│ → Replaces element             │ │ → Returns last element         │ │ synchronized E set(int idx,E e)│
-│                                │ │                                │ │ → Replaces element             │
-│ E remove(int idx)              │ │ E removeFirst()                │ │                                │
-│ → Removes by index             │ │ → Removes first element        │ │ synchronized boolean           │
-│                                │ │                                │ │ removeElement(Object obj)      │
-│ boolean remove(Object o)       │ │ E removeLast()                 │ │ → Removes given object         │
-│ → Removes object               │ │ → Removes last element         │ │                                │
-│                                │ │                                │ │ synchronized int capacity()    │
-│ void ensureCapacity(int cap)   │ │ boolean offer(E e)             │ │ → Returns current capacity     │
-│ → Increases capacity           │ │ → Adds as queue                │ │                                │
-│                                │ │                                │ │ synchronized E firstElement()  │
-│ void trimToSize()              │ │ E poll()                       │ │ → Returns first element        │
-│ → Trims unused memory          │ │ → Removes head element         │ │                                │
+│ Capacity management            │ │ [From Deque]                   │ │ Vector methods                 │
+│ void ensureCapacity(int cap)   │ │ End & stack operations         │ │ synchronized void              │
+│ → Increases capacity           │ │                                │ │ addElement(E obj)              │
+│                                │ │ [From Queue]                   │ │ → Legacy add method            │
+│ void trimToSize()              │ │ Head and insertion operations  │ │ synchronized boolean           │
+│ → Trims unused memory          │ │                                │ │ removeElement(Object obj)      │
+│                                │ │ [From Object] public clone     │ │ → Removes given object         │
+│ [From Object] public clone     │ │ Returns Object                 │ │ synchronized int capacity()    │
+│ Returns Object                 │ │ -> Creates a shallow copy      │ │ → Returns current capacity     │
+│ -> Creates a shallow copy      │ │                                │ │ synchronized E firstElement()  │
+│                                │ │                                │ │ → Returns first element        │
 │                                │ │                                │ │ synchronized E lastElement()   │
-│ Object clone()                 │ │ void push(E e)                 │ │ → Returns last element         │
-│ → Creates shallow copy         │ │ → Pushes as stack              │ │                                │
-│                                │ │                                │ │ synchronized Object clone()    │
-│                                │ │ E pop()                        │ │ → Creates shallow copy         │
-│                                │ │ → Removes stack top            │ │                                │
-│                                │ │                                │ │                                │
-│                                │ │ E peek()                       │ │                                │
-│                                │ │ → Returns stack top            │ │                                │
+│                                │ │                                │ │ → Returns last element         │
+│                                │ │                                │ │ void ensureCapacity(int min)   │
+│                                │ │                                │ │ void trimToSize()              │
+│                                │ │                                │ │ void setSize(int size)         │
+│                                │ │                                │ │ void copyInto(Object[] a)      │
+│                                │ │                                │ │ Enumeration<E> elements()      │
+│                                │ │                                │ │ E elementAt(int i)             │
+│                                │ │                                │ │ void setElementAt(E e, int i)  │
+│                                │ │                                │ │ void insertElementAt(E e,      │
+│                                │ │                                │ │ int i)                         │
+│                                │ │                                │ │ void removeElementAt(int i)    │
+│                                │ │                                │ │ void removeAllElements()       │
+│                                │ │                                │ │ int indexOf(Object o, int i)   │
+│                                │ │                                │ │ int lastIndexOf(Object o,      │
+│                                │ │                                │ │ int i)                         │
+│                                │ │                                │ │ [From Object] public clone     │
+│                                │ │                                │ │ Returns Object                 │
+│                                │ │                                │ │ -> Creates a shallow copy      │
 ├────────────────────────────────┤ ├────────────────────────────────┤ ├────────────────────────────────┤
 │ Facts:                         │ │ Facts:                         │ │ Facts:                         │
 │                                │ │                                │ │                                │
@@ -364,8 +379,8 @@ Both are Java 8 default methods that modify the original list.
                                                       │ 10 → 20 → 40 → 80                  │
                                                       │                                    │
                                                       ├────────────────────────────────────┤
-                                                      │ Important Methods:                 │
-                                                      │                                    │
+                                                      │ [From Vector] List and legacy API  │
+                                                      │ Stack methods                      │
                                                       │ E push(E item)                     │
                                                       │ → Pushes item to stack             │
                                                       │                                    │
@@ -524,9 +539,9 @@ Stack        Stack()                                   Default Vector capacity 1
 │ → Supports Enhanced For Loop                                                                                               │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Methods:                                                                                                                   │
-│ Iterator<T> iterator()                 → Returns iterator                                                                  │
-│ void forEach(Consumer c)               → Iterates all elements                                                             │
-│ Spliterator<T> spliterator()           → Parallel traversal                                                                │
+│ Iterator<T> iterator()                           → Returns an iterator                                                    │
+│ void forEach(Consumer<? super T> action)         → Visits each element                                                    │
+│ Spliterator<T> spliterator()                     → Supports traversal and splitting                                       │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
                                                                │
                                                                ▼
@@ -538,15 +553,23 @@ Stack        Stack()                                   Default Vector capacity 1
 │ → Represents group of objects                                                                                              │
 │ → Provides standard collection operations                                                                                  │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Methods:                                                                                                                   │
-│ boolean add(E e)                      → Adds element                                                                       │
-│ boolean remove(Object o)              → Removes object                                                                     │
-│ boolean contains(Object o)            → Checks existence                                                                   │
-│ int size()                            → Returns size                                                                       │
-│ boolean isEmpty()                     → Checks empty                                                                       │
-│ void clear()                          → Removes all                                                                        │
-│ Object[] toArray()                    → Converts to array                                                                  │
-│ Stream<E> stream()                    → Creates stream                                                                     │
+│ [From Iterable] Traversal and iteration                                                                                   ││
+│ boolean add(E e)                                 → Returns true if the collection changed                                 │
+│ boolean remove(Object o)                         → Removes one matching element                                           │
+│ boolean contains(Object o)                       → Tests membership                                                       │
+│ boolean containsAll(Collection<?> c)             → Checks whether every element of c is present                           │
+│ boolean isEmpty()                                → Checks whether size is zero                                            │
+│ int size()                                       → Returns the element count                                              │
+│ void clear()                                     → Removes all elements                                                   │
+│ boolean addAll(Collection<? extends E> c)        → Adds elements from c                                                   │
+│ boolean removeAll(Collection<?> c)               → Removes all elements found in c                                        │
+│ boolean retainAll(Collection<?> c)               → Keeps only elements found in c                                         │
+│ boolean removeIf(Predicate<? super E> filter)    → Removes elements matching the predicate                                │
+│ Object[] toArray()                               → Copies elements into a new array                                       │
+│ <T> T[] toArray(T[] a)                           → Uses a if it fits, otherwise allocates a typed array                   │
+│ <T> T[] toArray(IntFunction<T[]> generator)      → Uses an array factory such as String[]::new (Java 11+)                 │
+│ Stream<E> stream()                               → Creates a sequential stream                                            │
+│ Stream<E> parallelStream()                       → Creates a possibly parallel stream                                     │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
                                                                │
                                                                ▼
@@ -561,11 +584,11 @@ Stack        Stack()                                   Default Vector capacity 1
 │ → Prevents duplicates                                                                                                      │
 │ → Mathematical Set representation                                                                                          │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Set Specific Methods:                                                                                                      │
-│ boolean add(E e)                    → Adds unique element                                                                  │
-│ boolean contains(Object o)          → Checks existence                                                                     │
-│ boolean remove(Object o)            → Removes object                                                                       │
-│ Iterator<E> iterator()              → Traversal                                                                            │
+│ [From Collection] Membership, updates and traversal. Adding a duplicate leaves the set unchanged.                         ││
+│ Static Set factories                                                                                                      ││
+│ static <E> Set<E> of(E... elements)              → Rejects duplicates (Java 9+, also fixed arities 0–10)                  │
+│ static <E> Set<E> copyOf(Collection<? extends E> c) → Keeps one representative per equal group (Java 10+)                 │
+│ Both factories return unmodifiable sets and reject null elements.                                                         │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Facts:                                                                                                                     │
 │ Duplicate Allowed → NO                                                                                                     │
@@ -591,23 +614,23 @@ Stack        Stack()                                   Default Vector capacity 1
 ├────────────────────────────────────────────────────┤                         │ → Unique + Sorted elements                         │
 │ Constructors:                                      │                         │ → Maintains sorted order                           │
 │ HashSet()                                          │                         ├────────────────────────────────────────────────────┤
-│ → capacity=16                                      │                         │ Methods:                                           │
-│ → loadFactor=0.75                                  │                         │ Comparator comparator()                            │
+│ → capacity=16                                      │                        │ [From Set] Unique elements                         ││
+│ → loadFactor=0.75                                  │                         │ Comparator<? super E> comparator()                 │
 │                                                    │                         │ E first()                                          │
 │ HashSet(int cap)                                   │                         │ E last()                                           │
-│ → custom capacity                                  │                         │ SortedSet subSet()                                 │
-│                                                    │                         │ SortedSet headSet()                                │
-│ HashSet(int cap,float lf)                          │                         │ SortedSet tailSet()                                │
+│ → custom capacity                                  │                         │ SortedSet<E> subSet(E from, E to)                  │
+│                                                    │                         │ SortedSet<E> headSet(E to)                         │
+│ HashSet(int cap,float lf)                          │                         │ SortedSet<E> tailSet(E from)                       │
 │ → custom load factor                               │                         ├────────────────────────────────────────────────────┤
 │                                                    │                         │ Facts:                                             │
 │ HashSet(Collection c)                              │                         │ Duplicate Allowed → NO                             │
 │ → copies collection                                │                         │ Sorting → YES                                      │
 ├────────────────────────────────────────────────────┤                         │ Null Allowed → NO                                  │
-│ Important Methods:                                 │                         │ Index Access → NO                                  │
-│ boolean add(E e)                                   │                         │ Thread Safe → NO                                   │
-│ boolean contains(Object o)                         │                         └────────────────────────────────────────────────────┘
-│ boolean remove(Object o)                           │                                               │
-│ Object clone()                                     │                                               │ extends
+│ [From Set] Unique elements                         │                         │ Index Access → NO                                  │
+│ [From Collection] Updates and membership           │                         │ Thread Safe → NO                                   │
+│ [From Iterable] Traversal                          │                         └────────────────────────────────────────────────────┘
+│ [From Object] public clone                         │                                               │
+│ Returns Object                                     │                                               │ extends
 ├────────────────────────────────────────────────────┤                                               ▼
 │ Facts:                                             │
 │ DS → HashTable                                     │                        ┌────────────────────────────────────────────────────┐
@@ -620,14 +643,19 @@ Stack        Stack()                                   Default Vector capacity 1
 │ Uses hashCode() + equals()                         │                        │ Purpose:                                           │
 │ Backed by HashMap                                  │                        │ → Advanced navigation over sorted set              │
 │ Best For → Fast retrieval                          │                        ├────────────────────────────────────────────────────┤
-└────────────────────────────────────────────────────┘                        │ Methods:                                           │
+└────────────────────────────────────────────────────┘                        │ [From SortedSet] Ordering and range views          │
                │                                                             │ E lower(E e)                                       │
                │ extends                                                     │ E floor(E e)                                       │
                ▼                                                             │ E ceiling(E e)                                     │
 ┌────────────────────────────────────────────────────┐                        │ E higher(E e)                                      │
-│ LinkedHashSet (C)                                  │                        │ pollFirst()                                        │
-│ JDK 1.4                                            │                        │ pollLast()                                         │
-├────────────────────────────────────────────────────┤                        │ descendingSet()                                    │
+│ LinkedHashSet (C)                                  │                        │ E pollFirst()                                      │
+│ JDK 1.4                                            │                        │ E pollLast()                                       │
+├────────────────────────────────────────────────────┤                        │ NavigableSet<E> descendingSet()                    │
+│                                                    │                        │ Iterator<E> descendingIterator()                   │
+│                                                    │                        │ NavigableSet<E> headSet(E to, boolean inclusive)   │
+│                                                    │                        │ NavigableSet<E> tailSet(E from, boolean inclusive) │
+│                                                    │                        │ NavigableSet<E> subSet(E lo, boolean incLo,        │
+│                                                    │                        │     E hi, boolean incHi)                           │
 │ Extends:                                           │                        ├────────────────────────────────────────────────────┤
 │ → HashSet                                          │                        │ Facts:                                             │
 ├────────────────────────────────────────────────────┤                        │ Sorted Navigation → YES                            │
@@ -650,11 +678,11 @@ Stack        Stack()                                   Default Vector capacity 1
 │ LinkedHashSet(Collection c)                        │                        │ → Serializable                                     │
 │ → copies collection                                │                        ├────────────────────────────────────────────────────┤
 ├────────────────────────────────────────────────────┤                        │ Constructors:                                      │
-│ Important Methods:                                 │                        │ TreeSet()                                          │
-│ boolean add(E e)                                   │                        │ → Natural sorting                                  │
-│ boolean contains(Object o)                         │                        │                                                    │
-│ boolean remove(Object o)                           │                        │ TreeSet(Comparator c)                              │
-│ Iterator iterator()                                │                        │ → Custom sorting                                   │
+│ [From HashSet] All public instance methods         │                        │ TreeSet()                                          │
+│ [From Set] Unique elements                         │                        │ → Natural sorting                                  │
+│ [From Collection] Updates and membership           │                        │                                                    │
+│ [From Iterable] Traversal in insertion order       │                        │ TreeSet(Comparator c)                              │
+│ No new public methods in Java 17.                  │                        │ → Custom sorting                                   │
 ├────────────────────────────────────────────────────┤                        │                                                    │
 │ Facts:                                             │                        │ TreeSet(Collection c)                              │
 │ DS → HashTable + Doubly LinkedList                 │                        │ → Copies collection                                │
@@ -662,14 +690,15 @@ Stack        Stack()                                   Default Vector capacity 1
 │ Sorting → NO                                       │                        │ TreeSet(SortedSet s)                               │
 │ Duplicate → NO                                     │                        │ → Copies sorted set                                │
 │ Null Allowed → ONE                                 │                        ├────────────────────────────────────────────────────┤
-│ Thread Safe → NO                                   │                        │ Important Methods:                                 │
-│ Search → O(1) avg                                  │                        │ E first()                                          │
-│ Predictable Iteration Order                        │                        │ E last()                                           │
-│ Backed by LinkedHashMap                            │                        │ E higher(E e)                                      │
-│ Best For → Ordered uniqueness                      │                        │ E lower(E e)                                       │
-└────────────────────────────────────────────────────┘                        │ E ceiling(E e)                                     │
-                                                                              │ E floor(E e)                                       │
-                                                                              │ Comparator comparator()                            │
+│ Thread Safe → NO                                   │                        │ [From NavigableSet]                                │
+│ Search → O(1) avg                                  │                        │ Neighbor searches and reverse views                │
+│ Predictable Iteration Order                        │                        │ [From SortedSet]                                   │
+│ Backed by LinkedHashMap                            │                        │ Ordering, endpoints and range views                │
+│ Best For → Ordered uniqueness                      │                        │ [From Set] Unique elements                         │
+└────────────────────────────────────────────────────┘                        │ [From Collection] Updates and membership           │
+                                                                              │ [From Iterable] Sorted traversal                   │
+                                                                              │ [From Object] public clone                         │
+                                                                              │ Returns Object                                     │
                                                                               ├────────────────────────────────────────────────────┤
                                                                               │ Facts:                                             │
                                                                               │ DS → Red Black Tree                                │
@@ -708,14 +737,15 @@ Sorting:
 → Natural Sorting (Comparable)
 → Custom Sorting (Comparator)
 
-Important Methods:
+[From Set] Unique elements
+SortedSet methods
 ------------------------------------------------------------------------------------------------
-Comparator comparator()              → Returns comparator object
+Comparator<? super E> comparator()   → Returns null for natural order
 E first()                            → Returns first element
 E last()                             → Returns last element
 SortedSet<E> headSet(E to)           → Elements smaller than given element
 SortedSet<E> tailSet(E from)         → Elements greater/equal
-SortedSet<E> subSet(E from,E to)     → Partial range
+SortedSet<E> subSet(E from,E to)     → Backed view from inclusive to exclusive
 ------------------------------------------------------------------------------------------------
 
 Facts:
@@ -748,7 +778,8 @@ Implemented By:
 Purpose:
 → Advanced navigation over sorted collection
 
-Important Methods:
+[From SortedSet] Ordering, endpoints and range views
+NavigableSet methods
 ------------------------------------------------------------------------------------------------
 E lower(E e)                       → Strictly smaller element
 E floor(E e)                       → Smaller or equal element
@@ -756,8 +787,14 @@ E ceiling(E e)                     → Greater or equal element
 E higher(E e)                      → Strictly greater element
 E pollFirst()                      → Removes first element
 E pollLast()                       → Removes last element
-NavigableSet descendingSet()       → Reverse order set
-Iterator descendingIterator()      → Reverse traversal
+NavigableSet<E> descendingSet()    → Backed reverse-order view
+Iterator<E> descendingIterator()
+NavigableSet<E> headSet(E to, boolean inclusive)
+NavigableSet<E> tailSet(E from, boolean inclusive)
+NavigableSet<E> subSet(E lo, boolean incLo,
+    E hi, boolean incHi)
+The boolean flags include (true) or exclude (false) each endpoint in the backed range view.
+Navigation and polling return null when no matching element exists.
 ------------------------------------------------------------------------------------------------
 
 Facts:
@@ -802,11 +839,12 @@ Provides Efficient Sorted Navigation
 │ → Supports insertion/removal at ends                                                                                        │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Queue Specific Methods:                                                                                                     │
-│ boolean offer(E e)                 → Adds element                                                                           │
-│ E poll()                           → Removes head                                                                           │
-│ E peek()                           → Returns head                                                                           │
-│ E remove()                         → Removes head with exception                                                            │
-│ E element()                        → Returns head with exception                                                            │
+│ [From Collection] Insertion can throw IllegalStateException when a bounded queue is full.                                   │
+│ boolean offer(E e)                               → Returns false if capacity prevents insertion                             │
+│ E poll()                                         → Removes the head, returns null if empty                                  │
+│ E peek()                                         → Reads the head, returns null if empty                                    │
+│ E remove()                                       → Removes the head, throws NoSuchElementException if empty                 │
+│ E element()                                      → Reads the head, throws NoSuchElementException if empty                   │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Facts:                                                                                                                      │
 │ FIFO Processing → YES                                                                                                       │
@@ -834,7 +872,7 @@ Provides Efficient Sorted Navigation
 │ → Insert/Delete from both ends                     │                        │ PriorityQueue()                                      │
 │ → FIFO + LIFO both supported                       │                        │ → default capacity = 11                              │
 ├────────────────────────────────────────────────────┤                        │                                                      │
-│ Important Methods:                                 │                        │ PriorityQueue(int cap)                               │
+│ [From Queue] Insertion and head operations         │                        │ PriorityQueue(int cap)                               │
 │ void addFirst(E e)                                 │                        │ → custom capacity                                    │
 │ void addLast(E e)                                  │                        │                                                      │
 │ E removeFirst()                                    │                        │ PriorityQueue(Comparator c)                          │
@@ -842,12 +880,21 @@ Provides Efficient Sorted Navigation
 │ E getFirst()                                       │                        │                                                      │
 │ E getLast()                                        │                        │ PriorityQueue(Collection c)                          │
 │ void push(E e)                                     │                        │ → copies collection                                  │
+│ boolean offerFirst(E e)                            │                        │                                                      │
+│ boolean offerLast(E e)                             │                        │                                                      │
+│ E pollFirst()                                      │                        │                                                      │
+│ E pollLast()                                       │                        │                                                      │
+│ E peekFirst()                                      │                        │                                                      │
+│ E peekLast()                                       │                        │                                                      │
+│ boolean removeFirstOccurrence(Object o)            │                        │                                                      │
+│ boolean removeLastOccurrence(Object o)             │                        │                                                      │
+│ Iterator<E> descendingIterator()                   │                        │                                                      │
 │ E pop()                                            │                        ├────────────────────────────────────────────────────┤
-├────────────────────────────────────────────────────┤                        │ Important Methods:                                   │
-│ Facts:                                             │                        │ boolean offer(E e)                                   │
-│ FIFO + LIFO → YES                                  │                        │ E poll()                                             │
-│ Stack Operations → YES                             │                        │ E peek()                                             │
-│ Queue Operations → YES                             │                        │ Comparator comparator()                              │
+├────────────────────────────────────────────────────┤                        │ [From Queue] Insertion and head operations           │
+│ Facts:                                             │                        │ [From Collection] Updates and membership             │
+│ FIFO + LIFO → YES                                  │                        │ [From Iterable] Traversal in unspecified order       │
+│ Stack Operations → YES                             │                        │ PriorityQueue method                                 │
+│ Queue Operations → YES                             │                        │ Comparator<? super E> comparator()                   │
 │ Best For → Queue + Stack                           │                        ├────────────────────────────────────────────────────┤
 └────────────────────────────────────────────────────┘                        │ Facts:                                               │
                 │                                                            │ DS → Binary Heap                                     │
@@ -867,8 +914,8 @@ Provides Efficient Sorted Navigation
                 │                                                            │ Head Element → Highest Priority                      │
                 │                                                            │ Best For → Scheduling/Priority Tasks                 │
                 │                                                            └────────────────────────────────────────────────────┘
-                │
-                ├──────────────────────────────────────┬──────────────────────────────────────┐
+                │                                                                             BlockingQueue (I)
+                ├──────────────────────────────────────┐                                      │
                 ▼                                      ▼                                      ▼
 
 ┌────────────────────────────────────────────┐ ┌────────────────────────────────────────────┐ ┌────────────────────────────────────────────┐
@@ -887,22 +934,24 @@ Provides Efficient Sorted Navigation
 │ ArrayDeque(int cap)                        │ │ → empty linked list                        │ │ Facts:                                     │
 │ → custom capacity                          │ │                                            │ │ Thread Safe → YES                          │
 ├────────────────────────────────────────────┤ │ LinkedList(Collection c)                   │ │ Blocking Operations → YES                  │
-│ Important Methods:                         │ │ → copies collection                        │ │ Priority Based → YES                       │
-│ void addFirst(E e)                         │ ├────────────────────────────────────────────┤ │ Used in Concurrent Systems                 │
-│ void addLast(E e)                          │ │ Important Methods:                         │ └────────────────────────────────────────────┘
-│ E removeFirst()                            │ │ boolean offer(E e)                         │
-│ E removeLast()                             │ │ E poll()                                   │
-│ void push(E e)                             │ │ E peek()                                   │
-│ E pop()                                    │ │ void push(E e)                             │
-├────────────────────────────────────────────┤ │ E pop()                                    │
-│ Facts:                                     │ ├────────────────────────────────────────────┤
-│ DS → Dynamic Circular Array                │ │ Facts:                                     │
-│ FIFO + LIFO → YES                          │ │ DS → Doubly LinkedList                     │
-│ Queue Operations → FAST                    │ │ FIFO + LIFO → YES                          │
-│ Stack Operations → FAST                    │ │ Ordered → YES                              │
-│ Null Allowed → NO                          │ │ Duplicate → YES                            │
-│ Null Insertion → Throws NPE                │ │ Null Allowed → YES                         │
-│ Duplicate → YES                            │ │ Null Insertion → YES                       │
+│ [From Deque]                               │ │ → copies collection                        │ │ Priority Based → YES                       │
+│ End & stack operations                     │ ├────────────────────────────────────────────┤ │ Used in Concurrent Systems                 │
+│ [From Queue] Head operations               │ │ [From List] Indexed operations             │ │ [From BlockingQueue]                       │
+│ [From Collection] Updates and membership   │ │ [From Deque] End & stack operations        │ │ Blocking and timed operations,             │
+│ [From Iterable] Traversal                  │ │ [From Queue] Head operations               │ │ capacity checks and bulk transfers         │
+│                                            │ │ [From Collection] Updates and membership   │ │                                            │
+│ [From Object] public clone                 │ │ [From Iterable] Traversal                  │ │ [From Queue]                               │
+│ Returns ArrayDeque<E>                      │ │ [From Object] public clone                 │ │ Insertion and head operations              │
+│ -> Creates a shallow copy                  │ │ Returns Object                             │ │                                            │
+├────────────────────────────────────────────┤ │ -> Creates a shallow copy                  │ │ [From Collection] Updates and membership   │
+│ Facts:                                     │ ├────────────────────────────────────────────┤ │ [From Iterable] Unordered traversal        │
+│ DS → Dynamic Circular Array                │ │ Facts:                                     │ │                                            │
+│ FIFO + LIFO → YES                          │ │ DS → Doubly LinkedList                     │ │ PriorityBlockingQueue method               │
+│ Queue Operations → FAST                    │ │ FIFO + LIFO → YES                          │ │ Comparator<? super E> comparator()         │
+│ Stack Operations → FAST                    │ │ Ordered → YES                              │ │                                            │
+│ Null Allowed → NO                          │ │ Duplicate → YES                            │ │ Unbounded, so put never waits for space.   │
+│ Null Insertion → Throws NPE                │ │ Null Allowed → YES                         │ │ take waits while empty.                    │
+│ Duplicate → YES                            │ │ Null Insertion → YES                       │ └────────────────────────────────────────────┘
 │ Thread Safe → NO                           │ │ Sorting → NO                               │
 │ Sorting → NO                               │ │ Thread Safe → NO                           │
 │ Faster than Stack                          │ │ Insert/Delete → FAST                       │
@@ -910,6 +959,18 @@ Provides Efficient Sorted Navigation
 │ Best Modern Stack Replacement              │ │ Best For → Frequent insert/delete          │
 │ Best Modern Queue Replacement              │ └────────────────────────────────────────────┘
 └────────────────────────────────────────────┘
+
+BlockingQueue (I)  [From Queue] Insertion and head operations
+--------------------------------------------------------------
+void put(E e) throws InterruptedException
+E take() throws InterruptedException
+boolean offer(E e, long t, TimeUnit unit) throws InterruptedException
+E poll(long t, TimeUnit unit) throws InterruptedException
+int remainingCapacity()
+int drainTo(Collection<? super E> c)
+int drainTo(Collection<? super E> c,
+int maxElements)
+
 ```
 
 # Java Queue Implementations Detailed Comparison Table
