@@ -243,6 +243,16 @@ List<E> subList(int from,int to)           → Returns partial list
 ListIterator<E> listIterator()             → Returns bidirectional iterator
 void replaceAll(UnaryOperator<E> op)       → Replaces all elements
 void sort(Comparator c)                    → Sorts list
+- `void replaceAll(UnaryOperator<E> op)` – Updates every element using the given function.
+  ```
+  list.replaceAll(n -> n * 2);
+  ```
+- `void sort(Comparator<? super E> c)` – Sorts elements using the given comparator.
+  ```
+  list.sort(Comparator.naturalOrder());
+  ```
+
+Both are Java 8 default methods that modify the original list.
 -----------------------------------------------------------------------------------------------------------
         ├──────────────────────────────┬──────────────────────────────┬──────────────────────────────┐
         ▼                              ▼                              ▼
