@@ -303,37 +303,37 @@ Both factories reject null elements. List operations that modify an unmodifiable
 ├────────────────────────────────┤ ├────────────────────────────────┤ ├────────────────────────────────┤
 │ [From List]                    │ │ [From List]                    │ │ [From List]                    │
 │ Indexed and bulk operations    │ │ Indexed and bulk operations    │ │ Indexed and bulk operations    │
-│                                │ │                                │ │                                │
-│ Capacity management            │ │ [From Deque]                   │ │ Vector methods                 │
-│ void ensureCapacity(int cap)   │ │ End & stack operations         │ │ synchronized void              │
-│ → Increases capacity           │ │                                │ │ addElement(E obj)              │
-│                                │ │ [From Queue]                   │ │ → Legacy add method            │
-│ void trimToSize()              │ │ Head and insertion operations  │ │ synchronized boolean           │
-│ → Trims unused memory          │ │                                │ │ removeElement(Object obj)      │
-│                                │ │ [From Object] public clone     │ │ → Removes given object         │
-│ [From Object] public clone     │ │ Returns Object                 │ │ synchronized int capacity()    │
-│ Returns Object                 │ │ -> Creates a shallow copy      │ │ → Returns current capacity     │
-│ -> Creates a shallow copy      │ │                                │ │ synchronized E firstElement()  │
-│                                │ │                                │ │ → Returns first element        │
-│                                │ │                                │ │ synchronized E lastElement()   │
-│                                │ │                                │ │ → Returns last element         │
-│                                │ │                                │ │ void ensureCapacity(int min)   │
-│                                │ │                                │ │ void trimToSize()              │
-│                                │ │                                │ │ void setSize(int size)         │
-│                                │ │                                │ │ void copyInto(Object[] a)      │
-│                                │ │                                │ │ Enumeration<E> elements()      │
-│                                │ │                                │ │ E elementAt(int i)             │
-│                                │ │                                │ │ void setElementAt(E e, int i)  │
-│                                │ │                                │ │ void insertElementAt(E e,      │
-│                                │ │                                │ │ int i)                         │
-│                                │ │                                │ │ void removeElementAt(int i)    │
-│                                │ │                                │ │ void removeAllElements()       │
-│                                │ │                                │ │ int indexOf(Object o, int i)   │
-│                                │ │                                │ │ int lastIndexOf(Object o,      │
-│                                │ │                                │ │ int i)                         │
-│                                │ │                                │ │ [From Object] public clone     │
+│                                │ │ [From Queue]                   │ │                                │
+│ Capacity management            │ │ boolean add(E e)               │ │ Vector methods                 │
+│ void ensureCapacity(int cap)   │ │ boolean offer(E e)             │ │ synchronized void              │
+│ → Increases capacity           │ │ E remove()                     │ │ addElement(E obj)              │
+│                                │ │ E poll()                       │ │ → Legacy add method            │
+│ void trimToSize()              │ │ E element()                    │ │ synchronized boolean           │
+│ → Trims unused memory          │ │ E peek()                       │ │ removeElement(Object obj)      │
+│                                │ │                                │ │ → Removes given object         │
+│ [From Object] public clone     │ │ [From Deque]                   │ │ synchronized int capacity()    │
+│ Returns Object                 │ │ void addFirst(E e)             │ │ → Returns current capacity     │
+│ -> Creates a shallow copy      │ │ void addLast(E e)              │ │ synchronized E firstElement()  │
+│                                │ │ boolean offerFirst(E e)        │ │ → Returns first element        │
+│                                │ │ boolean offerLast(E e)         │ │ synchronized E lastElement()   │
+│                                │ │ E removeFirst()                │ │ → Returns last element         │
+│                                │ │ E removeLast()                 │ │ void ensureCapacity(int min)   │
+│                                │ │ E pollFirst()                  │ │ void trimToSize()              │
+│                                │ │ E pollLast()                   │ │ void setSize(int size)         │
+│                                │ │ E getFirst()                   │ │ void copyInto(Object[] a)      │
+│                                │ │ E getLast()                    │ │ Enumeration<E> elements()      │
+│                                │ │ E peekFirst()                  │ │ E elementAt(int i)             │
+│                                │ │ E peekLast()                   │ │ void setElementAt(E e, int i)  │
+│                                │ │ void push(E e)                 │ │ void insertElementAt(E e,      │
+│                                │ │ E pop()                        │ │ int i)                         │
+│                                │ │ boolean removeFirstOccurrence( │ │ void removeElementAt(int i)    │
+│                                │ │     Object o)                  │ │ void removeAllElements()       │
+│                                │ │ boolean removeLastOccurrence(  │ │ int indexOf(Object o, int i)   │
+│                                │ │     Object o)                  │ │ int lastIndexOf(Object o,      │
+│                                │ │ Iterator<E>                    │ │ int i)                         │
+│                                │ │     descendingIterator()       │ │ [From Object] public clone     │
 │                                │ │                                │ │ Returns Object                 │
-│                                │ │                                │ │ -> Creates a shallow copy      │
+│                                │ │ [From Object] public clone     │ │ -> Creates a shallow copy      │
 ├────────────────────────────────┤ ├────────────────────────────────┤ ├────────────────────────────────┤
 │ Facts:                         │ │ Facts:                         │ │ Facts:                         │
 │                                │ │                                │ │                                │
@@ -937,8 +937,8 @@ Provides Efficient Sorted Navigation
 │ [From Deque]                               │ │ → copies collection                        │ │ Priority Based → YES                       │
 │ End & stack operations                     │ ├────────────────────────────────────────────┤ │ Used in Concurrent Systems                 │
 │ [From Queue] Head operations               │ │ [From List] Indexed operations             │ │ [From BlockingQueue]                       │
-│ [From Collection] Updates and membership   │ │ [From Deque] End & stack operations        │ │ Blocking and timed operations,             │
-│ [From Iterable] Traversal                  │ │ [From Queue] Head operations               │ │ capacity checks and bulk transfers         │
+│ [From Collection] Updates and membership   │ │ [From Deque] See LinkedList under List     │ │ Blocking and timed operations,             │
+│ [From Iterable] Traversal                  │ │ [From Queue] See LinkedList under List     │ │ capacity checks and bulk transfers         │
 │                                            │ │ [From Collection] Updates and membership   │ │                                            │
 │ [From Object] public clone                 │ │ [From Iterable] Traversal                  │ │ [From Queue]                               │
 │ Returns ArrayDeque<E>                      │ │ [From Object] public clone                 │ │ Insertion and head operations              │
