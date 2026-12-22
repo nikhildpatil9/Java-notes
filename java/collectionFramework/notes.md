@@ -1007,3 +1007,279 @@ int maxElements)
 | Which is fastest for queue operations? | ArrayDeque                |
 | Which is best for scheduling systems?  | PriorityQueue             |
 | Which supports blocking operations?    | PriorityBlockingQueue     |
+
+---
+
+# ☕ JAVA MAP FRAMEWORK — COMPLETE MEGA HIERARCHY
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│                          JAVA MAP FRAMEWORK — JDK 17                               │
+└────────────────────────────────────────────────────────────────────────────────────┘
+
+                              Map<K, V> (I) — JDK 1.2
+                                      │
+              ┌───────────────────────┴───────────────────────┐
+              ▼                                               ▼
+       SortedMap (I)                                   ConcurrentMap (I)
+          JDK 1.2                                          JDK 1.5
+              │                                               │
+              ▼                                               │
+      NavigableMap (I)                                        │
+          JDK 1.6                                             │
+              │                                               │
+              └───────────────────────┬───────────────────────┘
+                                      ▼
+                         ConcurrentNavigableMap (I)
+                                  JDK 1.6
+
+CLASS HIERARCHY                                       ADDITIONAL INTERFACES
+─────────────────────────────────────────────────────────────────────────────────────
+Object
+├── AbstractMap (AC)                                  implements Map
+│   ├── HashMap (C)
+│   │   └── LinkedHashMap (C)
+│   ├── TreeMap (C)                                   implements NavigableMap
+│   ├── WeakHashMap (C)
+│   ├── IdentityHashMap (C)
+│   ├── EnumMap (C)
+│   ├── ConcurrentHashMap (C)                         implements ConcurrentMap
+│   └── ConcurrentSkipListMap (C)                     implements ConcurrentNavigableMap
+└── Dictionary (AC)                                   legacy
+    └── Hashtable (C)                                 implements Map
+        └── Properties (C)
+
+(I) → Interface       (AC) → Abstract Class       (C) → Concrete Class
+
+Map<K, V> (I)
+─────────────────────────────────────────────────────────────────────────────────────
+Package            → java.util (concurrent types are in java.util.concurrent)
+K                  → Key type
+V                  → Value type
+Entry              → One key-value pair, represented by Map.Entry<K, V>
+Unique Keys        → ✔ Yes. Each key maps to at most one value.
+Duplicate Values   → ✔ Allowed
+Null Keys / Values → Depends on the implementation
+Ordering           → Depends on the implementation
+Collection (I)     → Map is a separate hierarchy. It does not extend Collection.
+Iterable (I)       → Iterate through keySet(), values() or entrySet().
+
+Example → Map<Integer, String> students
+
+      KEY        VALUE                  OPERATION                  RETURN VALUE
+     ┌─────┬────────────┐               students.put(101, "Asha")  → null
+     │ 101 │ Asha       │               students.put(102, "Ravi")  → null
+     │ 102 │ Ravi       │               students.put(103, "Asha")  → null
+     │ 103 │ Asha       │               students.put(102, "Neha")  → "Ravi"
+     └─────┴────────────┘               students.get(102)          → "Neha"
+     Before replacement                 students.size()            → 3
+```
+
+# ☕ MAP (I) — IMPORTANT METHODS
+
+| Method | Purpose | Return Value |
+| ------ | ------- | ------------ |
+| `put(k, v)` | Insert or overwrite a mapping | Previous value or `null` |
+| `putAll(map)` | Copy mappings, overwriting matching keys | `void` |
+| `get(k)` | Look up a key | Mapped value or `null` |
+| `getOrDefault(k, d)` | Use the default only if the key is absent | Mapped value, including `null`, or `d` |
+| `containsKey(k)` | Check whether a key exists | `boolean` |
+| `containsValue(v)` | Check whether any key maps to a value | `boolean` |
+| `putIfAbsent(k, v)` | Insert if absent or mapped to `null` | Previous non-null value or `null` |
+| `replace(k, v)` | Update an existing key only | Previous value or `null` |
+| `replace(k, old, next)` | Update only if the old value matches | `boolean` |
+| `remove(k)` | Delete a mapping | Previous value or `null` |
+| `remove(k, v)` | Delete only if both key and value match | `boolean` |
+| `size()` / `isEmpty()` | Count mappings / check for zero mappings | `int` / `boolean` |
+| `clear()` | Remove all mappings | `void` |
+
+# Java 8 Map Methods
+
+| Method | When Does the Function Run? | Example |
+| ------ | --------------------------- | ------- |
+| `computeIfAbsent` | Key absent or value null | `groups.computeIfAbsent("Java", k -> new ArrayList<>()).add("Asha");` |
+| `computeIfPresent` | Current value is non-null | `counts.computeIfPresent("tea", (k, v) -> v + 1);` |
+| `compute` | Always, receiving the key and current value or null | `counts.compute("tea", (k, v) -> v == null ? 1 : v + 1);` |
+| `merge` | Current value is non-null. Otherwise store the supplied non-null value directly | `counts.merge("tea", 1, Integer::sum);` |
+| `replaceAll` | Once per mapping to replace each value | `counts.replaceAll((k, v) -> v * 2);` |
+| `forEach` | Once per mapping to perform an action | `counts.forEach((k, v) -> System.out.println(k + "=" + v));` |
+
+✔ A null result from the remapping function in `compute`, `computeIfPresent` or `merge` removes an existing mapping.  
+✔ If the function in `computeIfAbsent` returns null, no new value is stored.
+
+# Map Collection Views & Map.Entry
+
+| Method | Return Type | Duplicate Elements | Best Use Case |
+| ------ | ----------- | ------------------ | ------------- |
+| `keySet()` | `Set<K>` | ❌ No | Process keys only |
+| `values()` | `Collection<V>` | ✔ Yes | Process values only |
+| `entrySet()` | `Set<Map.Entry<K, V>>` | ❌ No duplicate pairs | Read both key and value in one pass |
+
+✔ These views reflect changes to the original map. Removing an entry through a supported view operation also removes the mapping.  
+✔ Views do not support `add()` or `addAll()`. Use `put()` on a mutable map.  
+✔ During iteration, `entry.getKey()` and `entry.getValue()` read the pair. Where supported, `entry.setValue(v)` updates the map.
+
+```java
+import java.util.*;
+
+class MapDemo {
+    public static void main(String[] args) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String word : List.of("tea", "coffee", "tea")) {
+            counts.merge(word, 1, Integer::sum);
+        }
+
+        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+            System.out.println(entry.getKey() + " = " + entry.getValue());
+        }
+        // tea = 2
+        // coffee = 1
+
+        Set<String> keys = counts.keySet();
+        keys.remove("coffee");
+        System.out.println(counts);                     // {tea=2}
+
+        counts.put("milk", null);
+        System.out.println(counts.getOrDefault("milk", 0));  // null
+        System.out.println(counts.getOrDefault("water", 0)); // 0
+    }
+}
+```
+
+---
+
+# ☕ SORTEDMAP (I) & NAVIGABLEMAP (I) — COMPLETE DETAILS
+
+```text
+SortedMap<K, V> extends Map<K, V>
+─────────────────────────────────────────────────────────────────────────
+Ordering     → Natural ordering of keys or a supplied Comparator
+comparator() → Returns the comparator or null for natural ordering
+firstKey()   → Lowest key  (throws NoSuchElementException if empty)
+lastKey()    → Highest key (throws NoSuchElementException if empty)
+headMap(to)  → Keys < to
+tailMap(from)→ Keys >= from
+subMap(a, b) → Keys >= a and < b
+
+NavigableMap<K, V> extends SortedMap<K, V>
+─────────────────────────────────────────────────────────────────────────
+Example keys → 10, 20, 30, 40
+
+lowerKey(20)    → 10     Greatest key strictly below 20
+floorKey(20)    → 20     Greatest key less than or equal to 20
+ceilingKey(20)  → 20     Smallest key greater than or equal to 20
+higherKey(20)   → 30     Smallest key strictly above 20
+higherKey(40)   → null   No matching key
+
+lowerEntry / floorEntry / ceilingEntry / higherEntry → Return key-value pairs
+firstEntry() / lastEntry()         → Read the first / last pair or null
+pollFirstEntry() / pollLastEntry() → Remove and return the first / last pair or null
+descendingMap()                    → Reverse-order view
+navigableKeySet()                  → NavigableSet view of keys
+subMap(10, false, 30, true)        → Keys 20 and 30 (exclude 10, include 30)
+```
+
+```java
+import java.util.*;
+
+class GradeDemo {
+    public static void main(String[] args) {
+        NavigableMap<Integer, String> grades = new TreeMap<>();
+        grades.put(0, "F");
+        grades.put(60, "C");
+        grades.put(75, "B");
+        grades.put(90, "A");
+
+        // Find the highest qualifying threshold for a score of 82.
+        System.out.println(grades.floorEntry(82).getValue()); // B
+        System.out.println(grades.higherKey(82));             // 90
+
+        SortedMap<Integer, String> middle = grades.subMap(60, 90);
+        middle.put(75, "B+");
+        System.out.println(grades.get(75));                   // B+
+    }
+}
+```
+
+✔ Range views are backed by the original map. Inserting a key outside the view's range throws `IllegalArgumentException`.  
+✔ TreeMap treats two keys as the same when their comparison returns zero. Keep the ordering consistent with `equals()` to satisfy the Map contract.
+
+---
+
+# Java Map Implementations Detailed Comparison Table
+
+| Feature / Facts | HashMap | LinkedHashMap | TreeMap | Hashtable | ConcurrentHashMap | ConcurrentSkipListMap |
+| --------------- | ------- | ------------- | ------- | --------- | ----------------- | --------------------- |
+| Introduced Version | JDK 1.2 | JDK 1.4 | JDK 1.2 | JDK 1.0 | JDK 1.5 | JDK 1.6 |
+| Underlying DS | Hash table | Hash table + doubly linked list | Red-black tree | Hash table | Concurrent hash table | Concurrent skip list |
+| Ordering | Unspecified | Insertion or access | Sorted keys | Unspecified | Unspecified | Sorted keys |
+| Null Key | ✔ One | ✔ One | Only with a null-friendly comparator | ❌ No | ❌ No | ❌ No |
+| Null Values | ✔ Yes | ✔ Yes | ✔ Yes | ❌ No | ❌ No | ❌ No |
+| Thread Safe | ❌ No | ❌ No | ❌ No | ✔ Synchronized methods | ✔ Yes | ✔ Yes |
+| Best Use Case | General lookup | Predictable iteration | Range queries | Legacy code | Shared lookups and updates | Concurrent range queries |
+
+# Specialized Map Implementations
+
+| Class | Important Internal Fact | Best Use Case |
+| ----- | ----------------------- | ------------- |
+| EnumMap | Array indexed by enum constants. Iterates in declaration order | One enum type as keys |
+| WeakHashMap | Keys are weakly referenced. Entries can disappear after garbage collection if keys become weakly reachable | Metadata tied to the lifetime of an object |
+| IdentityHashMap | Compares keys and values by reference identity (`==`). Departs from the usual Map equality contract | Tracking distinct objects during a deep copy |
+| Properties | Extends Hashtable. Use `getProperty()` and `setProperty()` for strings | Application configuration |
+
+# Time Complexity Table
+
+| Operation | HashMap | LinkedHashMap | TreeMap | ConcurrentHashMap | ConcurrentSkipListMap |
+| --------- | ------- | ------------- | ------- | ----------------- | --------------------- |
+| get / containsKey | O(1) | O(1) | O(log n) | O(1) | O(log n) |
+| put / remove | O(1) | O(1) | O(log n) | O(1) | O(log n) |
+| containsValue | O(n + c) | O(n) | O(n) | O(n + c) | O(n) |
+| Full iteration | O(n + c) | O(n) | O(n) | O(n + c) | O(n) |
+
+`n` → Number of mappings. `c` → Hash table capacity. Hash operations assume well-distributed hashes and amortized insertion costs. Skip list costs are expected averages. Concurrent costs exclude contention.
+
+# HashMap Important Internal Facts
+
+```text
+put(key, value) — OpenJDK 17
+────────────────────────────────────────────────────────────────────────
+       Calculate spread hash (null key → 0)
+                         │
+                         ▼
+       Find bucket using (capacity - 1) & hash
+                         │
+            ┌────────────┴────────────┐
+            ▼                         ▼
+       Empty bucket              Occupied bucket
+       Insert node               Search list / tree
+                                      │
+                         ┌────────────┴────────────┐
+                         ▼                         ▼
+                    Matching key              Different key
+                    Replace value             Insert new node
+                    Size unchanged            Size increases
+
+Default capacity       → 16 buckets, allocated lazily
+Default load factor    → 0.75
+Resize threshold       → 16 × 0.75 = 12 (normally grows on the 13th distinct key)
+Collision              → Different keys land in the same bucket
+Treeification          → Adding to a list with 8 or more nodes can turn it
+                         into a red-black tree if capacity is at least 64.
+                         At smaller capacities, HashMap resizes instead.
+```
+
+✔ Equal keys must have equal hash codes. Different keys can share a hash code.  
+✔ Keep fields used by `equals()` and `hashCode()` stable while a key is stored. Changing them can make the entry unreachable through `get()`.
+
+# Map Important Interview Facts
+
+| Question | Answer |
+| -------- | ------ |
+| How do you distinguish an absent key from a null value? | Check `containsKey(k)` when `get(k)` returns null. |
+| Does replacing a key change insertion order? | In insertion-order LinkedHashMap, replacing a value keeps the original position. |
+| How do you maintain access order? | Use `new LinkedHashMap<>(16, 0.75f, true)`. A successful `get()` moves the entry to the most recently accessed end. |
+| Does access order automatically limit cache size? | ❌ No. Override `removeEldestEntry()` to enforce a size limit. |
+| Is a separate get followed by put atomic? | ❌ No. For a shared counter, use `ConcurrentHashMap.merge(key, 1, Integer::sum)`. |
+| How do concurrent iterators behave? | ConcurrentHashMap iterators are weakly consistent. They may reflect updates during traversal. |
+| How do you create an unmodifiable map? | Java 9 added `Map.of()` and `Map.ofEntries()`. Both reject nulls and duplicate keys. |
+| How does `Map.copyOf(map)` differ from `Collections.unmodifiableMap(map)`? | Java 10's `copyOf` captures the mappings and rejects nulls. The wrapper reflects later changes to the backing map. Neither deep-copies mutable values. |
