@@ -12,6 +12,8 @@ Each diagram shows key operations, storage and capacity, ordering, null handling
 | Queue & deque | [Queue](images/jdk17/Queue.png) · [Deque](images/jdk17/Deque.png) · [AbstractQueue](images/jdk17/AbstractQueue.png) · [ArrayDeque](images/jdk17/ArrayDeque.png) · [PriorityQueue](images/jdk17/PriorityQueue.png) · [BlockingQueue](images/jdk17/BlockingQueue.png) · [BlockingDeque](images/jdk17/BlockingDeque.png) · [TransferQueue](images/jdk17/TransferQueue.png) · [ArrayBlockingQueue](images/jdk17/ArrayBlockingQueue.png) · [LinkedBlockingQueue](images/jdk17/LinkedBlockingQueue.png) · [LinkedBlockingDeque](images/jdk17/LinkedBlockingDeque.png) · [PriorityBlockingQueue](images/jdk17/PriorityBlockingQueue.png) · [DelayQueue](images/jdk17/DelayQueue.png) · [SynchronousQueue](images/jdk17/SynchronousQueue.png) · [LinkedTransferQueue](images/jdk17/LinkedTransferQueue.png) · [ConcurrentLinkedQueue](images/jdk17/ConcurrentLinkedQueue.png) · [ConcurrentLinkedDeque](images/jdk17/ConcurrentLinkedDeque.png) |
 | Map | [Map](images/jdk17/Map.png) · [Map.Entry](images/jdk17/Map.Entry.png) · [SortedMap](images/jdk17/SortedMap.png) · [NavigableMap](images/jdk17/NavigableMap.png) · [AbstractMap](images/jdk17/AbstractMap.png) · [HashMap](images/jdk17/HashMap.png) · [LinkedHashMap](images/jdk17/LinkedHashMap.png) · [TreeMap](images/jdk17/TreeMap.png) · [EnumMap](images/jdk17/EnumMap.png) · [WeakHashMap](images/jdk17/WeakHashMap.png) · [IdentityHashMap](images/jdk17/IdentityHashMap.png) · [Dictionary](images/jdk17/Dictionary.png) · [Hashtable](images/jdk17/Hashtable.png) · [Properties](images/jdk17/Properties.png) · [ConcurrentMap](images/jdk17/ConcurrentMap.png) · [ConcurrentNavigableMap](images/jdk17/ConcurrentNavigableMap.png) · [ConcurrentHashMap](images/jdk17/ConcurrentHashMap.png) · [ConcurrentSkipListMap](images/jdk17/ConcurrentSkipListMap.png) |
 
+[Jump to the JDK 17 Map hierarchy](#map-hierarchy)
+
 # ☕ JAVA COLLECTION INTERFACE — MEGA README DIAGRAM
 
 # Java Collection Interface — MEGA DIAGRAM
@@ -1022,47 +1024,132 @@ int maxElements)
 
 ---
 
+<a id="map-hierarchy"></a>
+
 # ☕ JAVA MAP FRAMEWORK — COMPLETE MEGA HIERARCHY
+
+## 01 · Interface hierarchy — what can I call?
+
+Read downward. Each child interface extends its parent or parents. Each box shows selected methods or guarantees at that level.
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────┐
 │                          JAVA MAP FRAMEWORK — JDK 17                               │
 └────────────────────────────────────────────────────────────────────────────────────┘
 
-                              Map<K, V> (I) — JDK 1.2
-                                      │
-              ┌───────────────────────┴───────────────────────┐
-              ▼                                               ▼
-       SortedMap (I)                                   ConcurrentMap (I)
-          JDK 1.2                                          JDK 1.5
-              │                                               │
-              ▼                                               │
-      NavigableMap (I)                                        │
-          JDK 1.6                                             │
-              │                                               │
-              └───────────────────────┬───────────────────────┘
-                                      ▼
-                         ConcurrentNavigableMap (I)
-                                  JDK 1.6
+                       ┌────────────────────────────────────┐
+                       │ Map<K, V>                 JDK 1.2  │
+                       │ put · get · remove · entrySet      │
+                       └─────────────────┬──────────────────┘
+                   ┌─────────────────────┴─────────────────────┐
+                   ▼                                           ▼
+┌─────────────────────────────────────┐     ┌─────────────────────────────────────┐
+│ SortedMap                  JDK 1.2  │     │ ConcurrentMap              JDK 1.5  │
+│ Keys in sorted order                │     │ Atomic conditional updates          │
+│ firstKey · lastKey · subMap         │     │ putIfAbsent · replace · remove(k,v) │
+└──────────────────┬──────────────────┘     └──────────────────┬──────────────────┘
+                   ▼                                           │
+┌─────────────────────────────────────┐                        │
+│ NavigableMap               JDK 1.6  │                        │
+│ Nearest keys and reverse traversal  │                        │
+│ floorKey · ceilingKey · higherKey   │                        │
+└──────────────────┬──────────────────┘                        │
+                   └─────────────────────┬─────────────────────┘
+                                         ▼
+                       ┌────────────────────────────────────┐
+                       │ ConcurrentNavigableMap    JDK 1.6  │
+                       │ Sorted keys + concurrent updates   │
+                       │ Range views stay concurrent        │
+                       └────────────────────────────────────┘
+```
 
-CLASS HIERARCHY                                       ADDITIONAL INTERFACES
+**Why two parents?** A `ConcurrentNavigableMap` supports both `floorKey(k)` and atomic `putIfAbsent(k, v)`. Java 8 also added default methods such as `putIfAbsent` to `Map`. The ordinary `Map` contract alone gives no atomicity guarantee.
+
+## 02 · Class hierarchy — where does each implementation fit?
+
+Each indented class extends the class above it at the previous indentation level. The right column shows the most specific Map interface each class supports.
+
+```text
+CLASS INHERITANCE                                    MAP INTERFACE
 ─────────────────────────────────────────────────────────────────────────────────────
 Object
-├── AbstractMap (AC)                                  implements Map
-│   ├── HashMap (C)
-│   │   └── LinkedHashMap (C)
-│   ├── TreeMap (C)                                   implements NavigableMap
-│   ├── WeakHashMap (C)
-│   ├── IdentityHashMap (C)
-│   ├── EnumMap (C)
-│   ├── ConcurrentHashMap (C)                         implements ConcurrentMap
-│   └── ConcurrentSkipListMap (C)                     implements ConcurrentNavigableMap
-└── Dictionary (AC)                                   legacy
-    └── Hashtable (C)                                 implements Map
-        └── Properties (C)
+├── AbstractMap (AC)                                → Map
+│   ├── HashMap (C)                                 → Map
+│   │   └── LinkedHashMap (C)                       → Map
+│   ├── TreeMap (C)                                 → NavigableMap
+│   ├── WeakHashMap (C)                             → Map
+│   ├── IdentityHashMap (C)                         → Map
+│   ├── EnumMap (C)                                 → Map via AbstractMap
+│   ├── ConcurrentHashMap (C)                       → ConcurrentMap
+│   └── ConcurrentSkipListMap (C)                   → ConcurrentNavigableMap
+└── Dictionary (AC)                                 → No Map interface
+    └── Hashtable (C)                               → Map
+        └── Properties (C)                          → Map<Object, Object> via Hashtable
 
 (I) → Interface       (AC) → Abstract Class       (C) → Concrete Class
+```
 
+## 03 · One object, four reference types
+
+Follow the same object through both sides of the interface hierarchy. The declared type determines which calls the compiler accepts.
+
+```java
+var scores = new java.util.concurrent.ConcurrentSkipListMap<Integer, String>();
+scores.put(10, "Asha");
+scores.put(30, "Ravi");
+
+java.util.Map<Integer, String> basic = scores;
+java.util.NavigableMap<Integer, String> sorted = scores;
+java.util.concurrent.ConcurrentMap<Integer, String> atomic = scores;
+java.util.concurrent.ConcurrentNavigableMap<Integer, String> both = scores;
+```
+
+```text
+REFERENCE       CALL IN EXECUTION ORDER          RESULT            SORTED KEYS
+─────────       ───────────────────────          ──────            ───────────
+basic    ──┐    basic.get(10)                    "Asha"            [10, 30]
+sorted   ──┤    sorted.floorKey(25)              10                [10, 30]
+atomic   ──┤    atomic.putIfAbsent(20, "Neha")   null              [10, 20, 30]
+both     ──┤    both.floorKey(25)                20                [10, 20, 30]
+           │    both.putIfAbsent(20, "Sam")      "Neha"            [10, 20, 30]
+           ▼
+   ONE ConcurrentSkipListMap
+   ┌───────────┬───────────┬───────────┐
+   │ 10 → Asha │ 20 → Neha │ 30 → Ravi │
+   └───────────┴───────────┴───────────┘
+```
+
+`basic.floorKey(25)` fails at compile time because `Map` does not declare `floorKey`. The insertion through `atomic` is visible through `both` because all four references point to the same map.
+
+## 04 · Which Map should I choose?
+
+```text
+What matters most?
+│
+├── Concurrent updates
+│   ├── Sorted keys or range queries ──────────► ConcurrentSkipListMap
+│   └── General lookup ────────────────────────► ConcurrentHashMap
+│
+├── Iteration order
+│   ├── Sorted by key ─────────────────────────► TreeMap
+│   ├── Insertion order ───────────────────────► LinkedHashMap
+│   └── Least to most recently accessed ───────► LinkedHashMap (accessOrder = true)
+│
+├── Special key rules
+│   ├── One enum type, declaration order ──────► EnumMap
+│   ├── Compare references with == ────────────► IdentityHashMap
+│   └── Allow unused keys to be collected ─────► WeakHashMap
+│
+├── Existing APIs and file formats
+│   ├── API requires Hashtable ────────────────► Hashtable
+│   └── Read or write .properties files ───────► Properties
+│
+└── General lookup, no order required ─────────► HashMap
+```
+
+## 05 · Map anatomy — keys, values and entries
+
+```text
 Map<K, V> (I)
 ─────────────────────────────────────────────────────────────────────────────────────
 Package            → java.util (concurrent types are in java.util.concurrent)
